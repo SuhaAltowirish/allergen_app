@@ -38,6 +38,61 @@ class ScanScreen extends StatelessWidget {
             // INTEGRATION (Manar): send the ingredients list and
             // appState.allergens to the matching engine, build a ScanResultUI
             // from its output, then call ScanScreen.openResult(context, result).
+            ElevatedButton(
+  onPressed: () {
+
+    final ingredients = [
+      "Sugar",
+      "Whey",
+      "Soy Lecithin",
+    ];
+
+    final userAllergens = [
+      "Milk",
+      "Soy",
+    ];
+
+    final detected = AllergyEngine().detectAllergens(
+      ingredients: ingredients,
+      userAllergens: userAllergens,
+    );
+
+    final mayContain =
+        MayContainService().hasMayContain(
+      ingredients,
+    );
+
+    final status =
+        StatusService().determineStatus(
+      detectedAllergens: detected,
+      mayContain: mayContain,
+    );
+
+    final recommendations =
+        RecommendationService()
+            .getRecommendations(
+      detected,
+    );
+
+    final result = ScanResultUI(
+      productName: "Test Product",
+      status: status,
+      matchedAllergens: detected,
+      explanation: detected.isNotEmpty
+          ? "Contains allergens selected by the user."
+          : mayContain
+              ? "May contain allergen traces."
+              : "No allergens detected.",
+      alternativeProducts: recommendations,
+    );
+
+    ScanScreen.openResult(
+      context,
+      result,
+    );
+  },
+  child: const Text("Test Analysis"),
+),
             AspectRatio(
               aspectRatio: 16 / 10,
               child: Container(
