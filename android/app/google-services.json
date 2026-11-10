@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1062015413849",
+    "project_id": "food-allergen-detection",
+    "storage_bucket": "food-allergen-detection.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062015413849:android:dbb47fd42f8056db3f4b48",
+        "android_client_info": {
+          "package_name": "com.example.allergen_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDAI1QQgr7YpsyfQFOuhlUZJtQFUt_tttE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
