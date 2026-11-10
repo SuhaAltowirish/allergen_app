@@ -2,16 +2,87 @@ import 'package:flutter/material.dart';
 
 // Allergen keys with their icons. Names come from the text map (a_<key>).
 // INTEGRATION (Manar): use the same keys in the allergen and synonyms data.
-const Map<String, IconData> kAllergenIcons = {
-  'nuts': Icons.eco_rounded,
-  'milk': Icons.local_drink_rounded,
-  'gluten': Icons.bakery_dining_rounded,
-  'soy': Icons.grass_rounded,
-  'egg': Icons.egg_rounded,
-  'fish': Icons.set_meal_rounded,
-  'sesame': Icons.grain_rounded,
-  'peanut': Icons.nature_rounded,
-};
+static Map<String, List<String>> allergens = {
+
+    // المكسرات
+    "Tree Nuts": [
+      "Almond",
+      "Walnut",
+      "Cashew",
+      "Pistachio",
+      "Hazelnut",
+      "Pecan",
+      "Macadamia",
+      "Brazil Nut",
+      "Nut"
+    ],
+
+    // الفول السوداني
+    "Peanut": [
+      "Peanut",
+      "Groundnut",
+      "Peanut Butter",
+      "Peanut Flour",
+      "Peanut Oil"
+    ],
+
+    // السمسم
+    "Sesame": [
+      "Sesame",
+      "Sesame Seed",
+      "Tahini",
+      "Sesamum"
+    ],
+
+    // الحليب
+    "Milk": [
+      "Milk",
+      "Whey",
+      "Casein",
+      "Caseinate",
+      "Lactose",
+      "Milk Powder",
+      "Butter Milk",
+      "Cream",
+      "Cheese"
+    ],
+
+    // البيض
+    "Egg": [
+      "Egg",
+      "Albumin",
+      "Egg White",
+      "Egg Yolk"
+    ],
+
+    // القمح
+    "Wheat": [
+      "Wheat",
+      "Gluten",
+      "Semolina",
+      "Flour",
+      "Wheat Starch"
+    ],
+
+    // السمك
+    "Fish": [
+      "Fish",
+      "Salmon",
+      "Tuna",
+      "Cod",
+      "Anchovy",
+      "Sardine"
+    ],
+
+    // الصويا
+    "Soy": [
+      "Soy",
+      "Soybean",
+      "Soy Flour",
+      "Soy Protein",
+      "Soy Lecithin"
+    ],
+  };
 
 // The three possible results shown to the user.
 enum SafetyStatus { safe, unsafe, mayContain }
