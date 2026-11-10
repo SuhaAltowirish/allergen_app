@@ -9,12 +9,27 @@
 //   Manar  - allergen matching engine and alternative suggestions
 
 import 'package:flutter/material.dart';
+
 import 'app_state.dart';
 import 'strings.dart';
 import 'theme.dart';
 import 'screens/auth_screen.dart';
 
-void main() => runApp(const AllergenApp());
+import 'package:firebase_core/firebase_core.dart';
+
+import 'firebase_options.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  debugPrint("START FIREBASE");
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  debugPrint("FIREBASE INITIALIZED SUCCESSFULLY");
+
+  runApp(const AllergenApp());
+}
 
 // Root widget. Rebuilds when the language changes.
 class AllergenApp extends StatelessWidget {
@@ -40,8 +55,9 @@ class AllergenApp extends StatelessWidget {
           ),
           // Sets text direction for all screens (RTL for Arabic, LTR for English).
           builder: (context, child) => Directionality(
-            textDirection:
-                appState.isArabic ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: appState.isArabic
+                ? TextDirection.rtl
+                : TextDirection.ltr,
             child: child!,
           ),
           home: const AuthScreen(),
