@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 // Allergen keys with their icons. Names come from the text map (a_<key>).
 // INTEGRATION (Manar): use the same keys in the allergen and synonyms data.
-static Map<String, List<String>> allergens = {
+ Map<String, List<String>> allergens = {
 
     // المكسرات
     "Tree Nuts": [
