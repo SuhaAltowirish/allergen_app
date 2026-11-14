@@ -1,46 +1,61 @@
-import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 class OCRService {
-  final ImagePicker _picker = ImagePicker();
+  final ImagePicker _picker = ImagePicker();
 
-  /// التقاط صورة من الكاميرا وقراءة النص منها
-  Future<List<String>> scanAndExtractIngredients() async {
-    // 1. التقاط الصورة عبر الكاميرا
-    final XFile? image = await _picker.pickImage(source: ImageSource.camera);
-    if (image == null) return [];
+  /// التقاط صورة (كاميرا أو معرض) وقراءة النص منها
+  Future<List<String>> scanAndExtractIngredients({
+    ImageSource source = ImageSource.camera,
+  }) async {
+    // 1. اختيار الصورة
+    final XFile? image = await _picker.pickImage(
+      source: source,
+      imageQuality: 90,
+      maxWidth: 2000,
+    );
+    if (image == null) return [];
 
-    final inputImage = InputImage.fromFilePath(image.path);
+    return extractFromFile(image.path);
+  }
 
-    // 2. تشغيل القارئ الضوئي من Google ML Kit
-    final textRecognizer = TextRecognizer();
-    final RecognizedText recognizedText = await textRecognizer.processImage(inputImage);
+  /// قراءة النص من ملف صورة موجود
+  Future<List<String>> extractFromFile(String path) async {
+    final inputImage = InputImage.fromFilePath(path);
 
-    await textRecognizer.close();
+    // 2. تشغيل القارئ الضوئي من Google ML Kit
+    final textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    try {
+      final RecognizedText recognizedText =
+          await textRecognizer.processImage(inputImage);
 
-    // 3. تنظيف وتقطيع النص الناتج
-    return cleanAndSplitText(recognizedText.text);
-  }
+      // 3. تنظيف وتقطيع النص الناتج
+      return cleanAndSplitText(recognizedText.text);
+    } finally {
+      await textRecognizer.close();
+    }
+  }
 
-  /// خوارزمية تنظيف وتقطيع النص (Text Cleaning & Split)
-  List<String> cleanAndSplitText(String rawText) {
-    if (rawText.isEmpty) return [];
+  /// خوارزمية تنظيف وتقطيع النص (Text Cleaning & Split)
+  List<String> cleanAndSplitText(String rawText) {
+    if (rawText.isEmpty) return [];
 
-    // تنظيف النص والإبقاء على الحروف العربية والإنجليزية والمسافات فقط
-    String cleaned = rawText
-        .replaceAll(RegExp(r'[^\u0600-\u06FFa-zA-Z\s]'), ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
+    // تنظيف النص والإبقاء على الحروف العربية والإنجليزية والمسافات فقط
+    String cleaned = rawText
+        .replaceAll(RegExp(r'[^\u0600-\u06FFa-zA-Z\s]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
 
-    // تقطيع النص إلى قائمة كلمات
-    List<String> rawWords = cleaned.split(' ');
+    if (cleaned.isEmpty) return [];
 
-    // استبعاد الكلمات القليلة جداً أو المكررة
-    return rawWords
-        .where((word) => word.trim().length > 1)
-        .map((word) => word.toLowerCase())
-        .toSet()
-        .toList();
-  }
+    // تقطيع النص إلى قائمة كلمات
+    List<String> rawWords = cleaned.split(' ');
+
+    // استبعاد الكلمات القليلة جداً أو المكررة
+    return rawWords
+        .where((word) => word.trim().length > 1)
+        .map((word) => word.toLowerCase())
+        .toSet()
+        .toList();
+  }
 }

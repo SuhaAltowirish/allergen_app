@@ -1,0 +1,111 @@
+Analyzing allergen_app...                                       
+
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/app_state.dart:55:7 • avoid_print
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/app_state.dart:72:7 • avoid_print
+   info • The imported package 'firebase_core' isn't a dependency of the importing package. Try adding a dependency for 'firebase_core' in the 'pubspec.yaml' file • lib/main.dart:18:8 • depend_on_referenced_packages
+warning • Unused import: 'package:flutter/material.dart'. Try removing the import directive • lib/models.dart:1:8 • unused_import
+   info • The imported package 'image_picker' isn't a dependency of the importing package. Try adding a dependency for 'image_picker' in the 'pubspec.yaml' file • lib/ocr_service.dart:2:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:image_picker/image_picker.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/ocr_service.dart:2:8 • uri_does_not_exist
+   info • The imported package 'google_mlkit_text_recognition' isn't a dependency of the importing package. Try adding a dependency for 'google_mlkit_text_recognition' in the 'pubspec.yaml' file • lib/ocr_service.dart:3:8 • depend_on_referenced_packages
+  error • Target of URI doesn't exist: 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist • lib/ocr_service.dart:3:8 • uri_does_not_exist
+  error • Illegal character '160' • lib/ocr_service.dart:6:1 • illegal_character
+  error • Undefined class 'ImagePicker'. Try changing the name to the name of an existing class, or creating a class with the name 'ImagePicker' • lib/ocr_service.dart:6:9 • undefined_class
+  error • The method 'ImagePicker' isn't defined for the type 'OCRService'. Try correcting the name to the name of an existing method, or defining a method named 'ImagePicker' • lib/ocr_service.dart:6:31 • undefined_method
+  error • Illegal character '160' • lib/ocr_service.dart:8:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:9:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:10:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:10:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:11:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:11:3 • illegal_character
+  error • Undefined class 'XFile'. Try changing the name to the name of an existing class, or creating a class with the name 'XFile' • lib/ocr_service.dart:11:11 • undefined_class
+  error • Undefined name 'ImageSource'. Try correcting the name to one that is defined, or defining the name • lib/ocr_service.dart:11:58 • undefined_identifier
+  error • Illegal character '160' • lib/ocr_service.dart:12:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:12:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:14:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:14:3 • illegal_character
+  error • Undefined name 'InputImage'. Try correcting the name to one that is defined, or defining the name • lib/ocr_service.dart:14:24 • undefined_identifier
+  error • Illegal character '160' • lib/ocr_service.dart:16:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:16:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:17:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:17:3 • illegal_character
+  error • The method 'TextRecognizer' isn't defined for the type 'OCRService'. Try correcting the name to the name of an existing method, or defining a method named 'TextRecognizer' • lib/ocr_service.dart:17:28 • undefined_method
+  error • Illegal character '160' • lib/ocr_service.dart:18:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:18:3 • illegal_character
+  error • Undefined class 'RecognizedText'. Try changing the name to the name of an existing class, or creating a class with the name 'RecognizedText' • lib/ocr_service.dart:18:11 • undefined_class
+  error • Illegal character '160' • lib/ocr_service.dart:20:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:20:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:22:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:22:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:23:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:23:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:24:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:26:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:27:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:28:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:28:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:30:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:30:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:31:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:31:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:32:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:32:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:32:5 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:32:7 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:33:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:33:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:33:5 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:33:7 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:34:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:34:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:34:5 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:34:7 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:36:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:36:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:37:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:37:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:39:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:39:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:40:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:40:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:41:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:41:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:41:5 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:41:7 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:42:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:42:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:42:5 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:42:7 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:43:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:43:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:43:5 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:43:7 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:44:1 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:44:3 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:44:5 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:44:7 • illegal_character
+  error • Illegal character '160' • lib/ocr_service.dart:45:1 • illegal_character
+  error • Undefined name 'kAllergenIcons'. Try correcting the name to one that is defined, or defining the name • lib/screens/allergy_profile_screen.dart:62:33 • undefined_identifier
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/screens/auth_screen.dart:106:9 • use_build_context_synchronously
+   info • Don't invoke 'print' in production code. Try using a logging framework • lib/screens/auth_screen.dart:110:7 • avoid_print
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/screens/auth_screen.dart:112:28 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/screens/result_screen.dart:58:31 • deprecated_member_use
+  error • Undefined name 'kAllergenIcons'. Try correcting the name to one that is defined, or defining the name • lib/screens/result_screen.dart:96:42 • undefined_identifier
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/screens/result_screen.dart:99:53 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/screens/result_screen.dart:100:60 • deprecated_member_use
+   info • Unnecessary use of multiple underscores. Try using '_' • lib/screens/splash_screen.dart:84:37 • unnecessary_underscores
+  error • Invalid constant value • lib/screens/splash_screen.dart:145:32 • invalid_constant
+  error • Undefined name 'kTextPrimary'. Try correcting the name to one that is defined, or defining the name • lib/screens/splash_screen.dart:145:32 • undefined_identifier
+  error • Invalid constant value • lib/screens/splash_screen.dart:158:34 • invalid_constant
+  error • Undefined name 'kTextSecondary'. Try correcting the name to one that is defined, or defining the name • lib/screens/splash_screen.dart:158:34 • undefined_identifier
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/widgets.dart:39:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/widgets.dart:42:29 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/widgets.dart:52:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement • lib/widgets.dart:110:35 • deprecated_member_use
+  error • The method 'analyzeToScanResultUI' isn't defined for the type 'AllergyEngine'. Try correcting the name to the name of an existing method, or defining a method named 'analyzeToScanResultUI' • test/allergy_engine_test.dart:11:36 • undefined_method
+  error • The method 'analyzeToScanResultUI' isn't defined for the type 'AllergyEngine'. Try correcting the name to the name of an existing method, or defining a method named 'analyzeToScanResultUI' • test/allergy_engine_test.dart:24:36 • undefined_method
+  error • The method 'analyzeToScanResultUI' isn't defined for the type 'AllergyEngine'. Try correcting the name to the name of an existing method, or defining a method named 'analyzeToScanResultUI' • test/allergy_engine_test.dart:37:36 • undefined_method
+  error • The method 'analyzeToScanResultUI' isn't defined for the type 'AllergyEngine'. Try correcting the name to the name of an existing method, or defining a method named 'analyzeToScanResultUI' • test/allergy_engine_test.dart:51:36 • undefined_method
+  error • The method 'analyzeToScanResultUI' isn't defined for the type 'AllergyEngine'. Try correcting the name to the name of an existing method, or defining a method named 'analyzeToScanResultUI' • test/allergy_engine_test.dart:78:36 • undefined_method
+  error • The method 'analyzeToScanResultUI' isn't defined for the type 'AllergyEngine'. Try correcting the name to the name of an existing method, or defining a method named 'analyzeToScanResultUI' • test/allergy_engine_test.dart:92:36 • undefined_method
+  error • The name 'MyApp' isn't a class. Try correcting the name to match an existing class • test/widget_test.dart:16:35 • creation_with_non_type
+
