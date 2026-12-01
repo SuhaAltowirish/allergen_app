@@ -81,7 +81,7 @@ class _SplashScreenState extends State<SplashScreen>
       context,
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 400),
-        pageBuilder: (_, animation, __) => FadeTransition(
+        pageBuilder: (_, animation, _) => FadeTransition(
           opacity: animation,
           child: targetScreen,
         ),
@@ -105,83 +105,104 @@ class _SplashScreenState extends State<SplashScreen>
         decoration: const BoxDecoration(
           gradient: kHeaderGradient,
         ),
-        child: SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Spacer(),
-              // Animated Enhanced Old Signature Logo
-              AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return Opacity(
-                    opacity: _logoFade.value,
-                    child: Transform.scale(
-                      scale: _logoScale.value,
-                      child: child,
-                    ),
-                  );
-                },
-                child: const AppLogo(size: 105),
-              ),
-              const SizedBox(height: 28),
-              // Animated Brand Title & Tagline
-              AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return SlideTransition(
-                    position: _textSlide,
-                    child: FadeTransition(
-                      opacity: _textFade,
-                      child: child,
-                    ),
-                  );
-                },
+        child: Stack(
+          children: [
+            // Light decorations related to the logo.
+            Positioned(
+              top: 60,
+              left: -20,
+              child: Icon(Icons.eco_rounded,
+                  size: 140, color: Colors.white.withValues(alpha: 0.06)),
+            ),
+            Positioned(
+              bottom: 90,
+              right: -10,
+              child: Icon(Icons.qr_code_2_rounded,
+                  size: 120, color: Colors.white.withValues(alpha: 0.05)),
+            ),
+            SafeArea(
+              child: Center(
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'AllergenSafe',
-                      style: TextStyle(
-                        color: kTextPrimary,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
+                    const Spacer(),
+                    // Animated logo
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) {
+                        return Opacity(
+                          opacity: _logoFade.value,
+                          child: Transform.scale(
+                            scale: _logoScale.value,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: const AppLogo(size: 105),
+                    ),
+                    const SizedBox(height: 28),
+                    // Animated brand title and tagline
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) {
+                        return SlideTransition(
+                          position: _textSlide,
+                          child: FadeTransition(
+                            opacity: _textFade,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Column(
+                        children: [
+                          const Text(
+                            'AllergenSafe',
+                            style: TextStyle(
+                              color: kTextPrimary,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 36),
+                            child: AppStateBuilder(
+                              builder: (context) => Text(
+                                tr('tagline'),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: kTextSecondary,
+                                  fontSize: 14,
+                                  height: 1.45,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const Spacer(),
+                    // Loader
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 36),
-                      child: Text(
-                        tr('tagline'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: kTextSecondary,
-                          fontSize: 14,
-                          height: 1.45,
-                          fontWeight: FontWeight.w400,
+                      padding: const EdgeInsets.only(bottom: 24),
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white.withValues(alpha: 0.8),
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-              // Subtle glowing wave or loader
-              Padding(
-                padding: const EdgeInsets.only(bottom: 24),
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      kPrimary.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

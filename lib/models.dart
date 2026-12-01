@@ -2,87 +2,83 @@ import 'package:flutter/material.dart';
 
 // Allergen keys with their icons. Names come from the text map (a_<key>).
 // INTEGRATION (Manar): use the same keys in the allergen and synonyms data.
- Map<String, List<String>> allergens = {
+// The keys here are the ones saved in Firebase for each user.
+const Map<String, IconData> kAllergenIcons = {
+  'nuts': Icons.park_rounded,
+  'milk': Icons.local_drink_rounded,
+  'gluten': Icons.grass_rounded,
+  'soy': Icons.spa_rounded,
+  'egg': Icons.egg_rounded,
+  'fish': Icons.set_meal_rounded,
+  'sesame': Icons.grain_rounded,
+  'peanut': Icons.eco_rounded,
+};
 
-    // المكسرات
-    "Tree Nuts": [
-      "Almond",
-      "Walnut",
-      "Cashew",
-      "Pistachio",
-      "Hazelnut",
-      "Pecan",
-      "Macadamia",
-      "Brazil Nut",
-      "Nut"
-    ],
+// Product categories exactly as saved in Firebase (field "category").
+// The user picks one when typing / photographing ingredients, so that
+// alternatives come from real products of the same category.
+const List<String> kProductCategories = [
+  'Biscuits & Snacks',
+  'Chocolates & Sweets',
+  'Beverages',
+  'Canned & Seafood',
+  'Sauces & Condiments',
+  'Bakery & Bread',
+];
 
-    // الفول السوداني
-    "Peanut": [
-      "Peanut",
-      "Groundnut",
-      "Peanut Butter",
-      "Peanut Flour",
-      "Peanut Oil"
-    ],
+// Allergen keywords (kept from the data work). The matching engine now uses
+// the richer rules in allrge_detect/data/allergen_rules.dart.
+Map<String, List<String>> allergens = {
+  // المكسرات
+  "Tree Nuts": [
+    "Almond",
+    "Walnut",
+    "Cashew",
+    "Pistachio",
+    "Hazelnut",
+    "Pecan",
+    "Macadamia",
+    "Brazil Nut",
+    "Nut"
+  ],
 
-    // السمسم
-    "Sesame": [
-      "Sesame",
-      "Sesame Seed",
-      "Tahini",
-      "Sesamum"
-    ],
+  // الفول السوداني
+  "Peanut": [
+    "Peanut",
+    "Groundnut",
+    "Peanut Butter",
+    "Peanut Flour",
+    "Peanut Oil"
+  ],
 
-    // الحليب
-    "Milk": [
-      "Milk",
-      "Whey",
-      "Casein",
-      "Caseinate",
-      "Lactose",
-      "Milk Powder",
-      "Butter Milk",
-      "Cream",
-      "Cheese"
-    ],
+  // السمسم
+  "Sesame": ["Sesame", "Sesame Seed", "Tahini", "Sesamum"],
 
-    // البيض
-    "Egg": [
-      "Egg",
-      "Albumin",
-      "Egg White",
-      "Egg Yolk"
-    ],
+  // الحليب
+  "Milk": [
+    "Milk",
+    "Whey",
+    "Casein",
+    "Caseinate",
+    "Lactose",
+    "Milk Powder",
+    "Butter Milk",
+    "Cream",
+    "Cheese"
+  ],
 
-    // القمح
-    "Wheat": [
-      "Wheat",
-      "Gluten",
-      "Semolina",
-      "Flour",
-      "Wheat Starch"
-    ],
+  // البيض
+  "Egg": ["Egg", "Albumin", "Egg White", "Egg Yolk"],
 
-    // السمك
-    "Fish": [
-      "Fish",
-      "Salmon",
-      "Tuna",
-      "Cod",
-      "Anchovy",
-      "Sardine"
-    ],
+  // القمح
+  "Wheat": ["Wheat", "Gluten", "Semolina", "Flour", "Wheat Starch"],
 
-    // الصويا
-    "Soy": [
-      "Soy",
-      "Soybean",
-      "Soy Flour",
-      "Soy Protein",
-      "Soy Lecithin"
-    ],
-  };
+  // السمك
+  "Fish": ["Fish", "Salmon", "Tuna", "Cod", "Anchovy", "Sardine"],
+
+  // الصويا
+  "Soy": ["Soy", "Soybean", "Soy Flour", "Soy Protein", "Soy Lecithin"],
+};
 
 // The three possible results shown to the user.
 enum SafetyStatus { safe, unsafe, mayContain }

@@ -45,6 +45,12 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return AppStateBuilder(builder: _buildScreen);
+  }
+
+  Widget _buildScreen(BuildContext context) {
+    final dark = context.isDark;
+
     return Scaffold(
       appBar: gradAppBar(tr('result')),
       body: ResponsiveBody(
@@ -55,7 +61,7 @@ class ResultScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: _color.withOpacity(0.08),
+                color: _color.withValues(alpha: dark ? 0.16 : 0.08),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: _color, width: 2),
               ),
@@ -96,8 +102,10 @@ class ResultScreen extends StatelessWidget {
                             avatar: Icon(kAllergenIcons[k] ?? Icons.warning,
                                 size: 18, color: _color),
                             label: Text(tr('a_$k')),
-                            backgroundColor: _color.withOpacity(0.08),
-                            side: BorderSide(color: _color.withOpacity(0.4)),
+                            backgroundColor:
+                                _color.withValues(alpha: dark ? 0.16 : 0.08),
+                            side: BorderSide(
+                                color: _color.withValues(alpha: 0.4)),
                           ))
                       .toList(),
                 ),
@@ -118,14 +126,18 @@ class ResultScreen extends StatelessWidget {
               title: tr('alternatives'),
               color: const Color(0xFF0284C7),
               child: result.alternativeProducts.isEmpty
-                  ? Text(tr('noAlt'),
-                      style: const TextStyle(color: Color(0xFF64748B)))
+                  ? Text(
+                      result.status == SafetyStatus.safe
+                          ? tr('noAlt')
+                          : tr('noAltFound'),
+                      style: TextStyle(color: context.textSub))
                   : Column(
                       children: result.alternativeProducts
                           .map((p) => ListTile(
                                 dense: true,
                                 contentPadding: EdgeInsets.zero,
-                                leading: const Icon(Icons.shopping_basket_outlined,
+                                leading: const Icon(
+                                    Icons.shopping_basket_outlined,
                                     color: Color(0xFF0284C7)),
                                 title: Text(p),
                               ))
@@ -139,6 +151,7 @@ class ResultScreen extends StatelessWidget {
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: kPrimary,
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                 ),
@@ -158,7 +171,7 @@ class ResultScreen extends StatelessWidget {
   }
 }
 
-// Small white card with a title, used in the result screen.
+// Small card with a title, used in the result screen.
 class _InfoCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -179,9 +192,9 @@ class _InfoCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: context.borderCol),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

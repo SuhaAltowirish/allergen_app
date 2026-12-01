@@ -3,6 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../allrge_detect/data/allergen_rules.dart';
+import '../allrge_detect/services/allergy_engine.dart';
+import '../app_state.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../models.dart';
@@ -34,12 +37,19 @@ class _ScanScreenState extends State<ScanScreen> {
 
   final ImagePicker _picker = ImagePicker();
   final OCRService _ocr = OCRService();
+  final AllergyEngine _engine = AllergyEngine();
 
   // The camera controller exists only in barcode mode.
   MobileScannerController? _controller;
 
   // Ingredients extracted from the label (OCR mode).
   List<String> _ingredients = [];
+
+  // Product category chosen by the user (OCR / typing mode).
+  String? _category;
+
+  // Ingredients typed by the user.
+  final TextEditingController _textCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -55,18 +65,196 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   void dispose() {
     _controller?.dispose();
+    _textCtrl.dispose();
     super.dispose();
   }
-
-  // Small helper: Arabic text when the layout is RTL, English otherwise.
-  String _t(String ar, String en) =>
-      Directionality.of(context) == TextDirection.rtl ? ar : en;
 
   void _snack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  // Sends the ingredients and the user's allergens to the matching engine,
+  // then opens the result screen. Returns false if nothing was opened.
+  // For products from the database, safe alternatives come from the same
+  // category in Firebase.
+  Future<bool> _analyzeAndOpen({
+    required String productName,
+    required List<String> ingredients,
+    String? category,
+    List<String> categoryFields = const ['category', 'Category'],
+    String? barcode,
+  }) async {
+    if (appState.allergens.isEmpty) {
+      _snack(tr('noAllergens'));
+      return false;
+    }
+
+    var result = _engine.analyzeToScanResultUI(
+      productName: productName,
+      ingredients: ingredients,
+      userAllergens: appState.allergens,
+    );
+
+    if (result.status != SafetyStatus.safe) {
+      // Alternatives come only from real products of the same category.
+      // No category -> no alternatives (nothing unrelated is suggested).
+      final alts = (category == null || category.isEmpty)
+          ? <String>[]
+          : await _findAlternatives(categoryFields, category, barcode);
+
+      result = ScanResultUI(
+        productName: result.productName,
+        status: result.status,
+        matchedAllergens: result.matchedAllergens,
+        explanation: result.explanation,
+        alternativeProducts: alts,
+      );
+    }
+
+    if (!mounted) return false;
+
+    ScanScreen.openResult(context, result);
+    return true;
+  }
+
+  // Up to 3 products from the same category that are safe for the user.
+  // Products without a known ingredients list are never suggested.
+  Future<List<String>> _findAlternatives(
+    List<String> categoryFields,
+    String category,
+    String? excludeBarcode,
+  ) async {
+    try {
+      // The field can be written "category" or "Category".
+      final docs = <String, Map<String, dynamic>>{};
+
+      for (final field in categoryFields) {
+        final snap = await FirebaseFirestore.instance
+            .collection('products')
+            .where(field, isEqualTo: category)
+            .limit(40)
+            .get();
+
+        for (final d in snap.docs) {
+          docs[d.id] = d.data();
+        }
+      }
+
+      final out = <String>[];
+
+      for (final e in docs.entries) {
+        final p = e.value;
+
+        if (excludeBarcode != null &&
+            p['barcode_id']?.toString() == excludeBarcode) {
+          continue;
+        }
+
+        final ing = p['ingredients'] ?? p['Ingredients'];
+        if (ing is! List || ing.isEmpty) continue;
+
+        final safe = _engine.isSafeFor(
+          ingredients: ing.map((x) => x.toString()).toList(),
+          userAllergens: appState.allergens,
+        );
+        if (!safe) continue;
+
+        out.add(_productName(p, e.key));
+        if (out.length == 3) break;
+      }
+
+      return out;
+    } catch (e) {
+      debugPrint('Alternatives error: $e');
+      return [];
+    }
+  }
+
+  // Finds the product name in the Firebase document.
+  String _productName(Map<String, dynamic> product, String barcode) {
+    final keys = appState.isArabic
+        ? [
+            'name_ar',
+            'Product name',
+            'product_name',
+            'name',
+            'Name',
+            'name_en',
+          ]
+        : [
+            'name_en',
+            'Product name',
+            'product_name',
+            'name',
+            'Name',
+            'name_ar',
+          ];
+
+    for (final k in keys) {
+      final v = product[k];
+      if (v is String && v.trim().isNotEmpty) return v.trim();
+    }
+    return barcode;
+  }
+
+  // Opens the OCR screen, which also has a box to type the ingredients.
+  void _openManualEntry() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const ScanScreen(ocrMode: true)),
+    );
+  }
+
+  // Analyzes the ingredients typed by the user (Arabic or English).
+  void _analyzeTyped() {
+    final text = _textCtrl.text.trim();
+    if (text.isEmpty) {
+      _snack(tr('required'));
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+    setState(() => _ingredients = splitIngredientPhrases(text));
+
+    _analyzeAndOpen(
+      productName: tr('typedProduct'),
+      ingredients: [text],
+      category: _category,
+    );
+  }
+
+  // Lets the user type the barcode number when the camera does not work.
+  Future<void> _askBarcode() async {
+    final ctrl = TextEditingController();
+
+    final code = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('typeBarcode')),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(hintText: tr('barcodeHint')),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: Text(tr('analyze')),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || code == null || code.isEmpty) return;
+    await _findProduct(code);
   }
 
   // ---------------------------------------------------------------------------
@@ -96,13 +284,13 @@ class _ScanScreenState extends State<ScanScreen> {
           : null;
 
       if (barcode == null || barcode.isEmpty) {
-        _snack(_t('ما لقيت باركود في الصورة', 'No barcode found in the image'));
+        _snack(tr('noBarcodeImg'));
         return;
       }
 
       await _findProduct(barcode);
     } catch (e) {
-      _snack(_t('تعذر قراءة الصورة', 'Could not read the image'));
+      _snack(tr('imgReadFail'));
     }
   }
 
@@ -132,7 +320,16 @@ class _ScanScreenState extends State<ScanScreen> {
           _barcodeFound = false;
         });
 
-        _snack('Product not found');
+        // Offer to type the ingredients by hand.
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text(tr('productNotFound')),
+            action: SnackBarAction(
+              label: tr('typeIngredients'),
+              onPressed: _openManualEntry,
+            ),
+          ));
         return;
       }
 
@@ -140,7 +337,7 @@ class _ScanScreenState extends State<ScanScreen> {
       final product = query.docs.first.data();
 
       // Get the ingredients list from Firebase.
-      final ingredients = product['Ingredients'];
+      final ingredients = product['ingredients'] ?? product['Ingredients'];
 
       // If the product has no ingredients, open the OCR screen.
       if (ingredients == null || (ingredients is List && ingredients.isEmpty)) {
@@ -153,16 +350,30 @@ class _ScanScreenState extends State<ScanScreen> {
       }
 
       // Ingredients were found.
-      // INTEGRATION (Manar): Send the ingredients list and the user's allergens
-      // to the matching engine, then create a ScanResultUI and call
-      // ScanScreen.openResult(context, result).
+      // INTEGRATION (Manar): send the ingredients and the user's allergens
+      // to the matching engine and open the result screen.
+      final list = ingredients is List
+          ? ingredients.map((e) => e.toString()).toList()
+          : [ingredients.toString()];
+
+      // The category field can be written "Category" or "category".
+      final categoryField =
+          product.containsKey('Category') ? 'Category' : 'category';
+
+      await _analyzeAndOpen(
+        productName: _productName(product, barcode),
+        ingredients: list,
+        categoryFields: [categoryField],
+        category: product[categoryField]?.toString(),
+        barcode: barcode,
+      );
+
+      if (!mounted) return;
 
       setState(() {
         _isLoading = false;
-        _barcodeFound = false; // allow scanning again
+        _barcodeFound = false; // allow scanning again after the result
       });
-
-      _snack('Product found successfully');
     } catch (e) {
       if (!mounted) return;
 
@@ -180,7 +391,6 @@ class _ScanScreenState extends State<ScanScreen> {
   // ---------------------------------------------------------------------------
 
   // INTEGRATION (Wateen): camera capture + Google ML Kit text recognition.
-  // The cleaned ingredients list ends up in [_ingredients].
   Future<void> _runOcr(ImageSource source) async {
     setState(() {
       _isLoading = true;
@@ -196,16 +406,22 @@ class _ScanScreenState extends State<ScanScreen> {
         _isLoading = false;
       });
 
-      // INTEGRATION (Manar): send [list] and the user's allergens to the
-      // matching engine, then call ScanScreen.openResult(context, result).
+      if (list.isEmpty) {
+        _snack(tr('ocrEmpty'));
+        return;
+      }
+
+      // INTEGRATION (Manar): matching engine + result screen.
+      _analyzeAndOpen(
+        productName: tr('scannedProduct'),
+        ingredients: list,
+        category: _category,
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
 
-      _snack(source == ImageSource.camera
-          ? _t('الكاميرا غير متوفرة أو الإذن مرفوض، جرّبي اختيار صورة من المعرض',
-              'Camera unavailable or permission denied. Try picking from the gallery')
-          : _t('تعذر قراءة النص من الصورة', 'Could not read text from the image'));
+      _snack(source == ImageSource.camera ? tr('camFailOcr') : tr('ocrFail'));
     }
   }
 
@@ -227,11 +443,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 color: Colors.white70, size: 56),
             const SizedBox(height: 12),
             Text(
-              denied
-                  ? _t('إذن الكاميرا مرفوض. فعّليه من إعدادات الجهاز.',
-                      'Camera permission denied. Enable it in device settings.')
-                  : _t('الكاميرا غير متوفرة (قد تكونين على محاكي).',
-                      'Camera unavailable (you may be on an emulator).'),
+              denied ? tr('camDenied') : tr('camUnavailable'),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white, fontSize: 15),
             ),
@@ -239,7 +451,7 @@ class _ScanScreenState extends State<ScanScreen> {
             ElevatedButton.icon(
               onPressed: _scanBarcodeFromGallery,
               icon: const Icon(Icons.photo_library_rounded),
-              label: Text(_t('اختيار صورة باركود', 'Pick a barcode image')),
+              label: Text(tr('pickBarcodeImg')),
             ),
           ],
         ),
@@ -247,7 +459,7 @@ class _ScanScreenState extends State<ScanScreen> {
     );
   }
 
-  Widget _ocrBody() {
+  Widget _ocrBody(BuildContext context) {
     return ResponsiveBody(
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -284,15 +496,49 @@ class _ScanScreenState extends State<ScanScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 18),
+          Text(
+            tr('productType'),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            tr('productTypeHint'),
+            style: TextStyle(fontSize: 12, color: context.textSub),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: kProductCategories.map((c) {
+              final on = _category == c;
+              return ChoiceChip(
+                label: Text(tr('cat_$c')),
+                selected: on,
+                selectedColor: context.selectedBg,
+                checkmarkColor: context.accent,
+                labelStyle: TextStyle(
+                  color: on ? context.accent : null,
+                  fontWeight: on ? FontWeight.bold : FontWeight.normal,
+                ),
+                side: BorderSide(color: on ? context.accent : context.borderCol),
+                onSelected: (v) => setState(() => _category = v ? c : null),
+              );
+            }).toList(),
+          ),
           const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
-                child: ElevatedButton.icon(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: kPrimary,
+                    foregroundColor: Colors.white,
+                  ),
                   onPressed:
                       _isLoading ? null : () => _runOcr(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt_rounded),
-                  label: Text(_t('تصوير', 'Camera')),
+                  label: Text(tr('camera')),
                 ),
               ),
               const SizedBox(width: 12),
@@ -301,10 +547,46 @@ class _ScanScreenState extends State<ScanScreen> {
                   onPressed:
                       _isLoading ? null : () => _runOcr(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library_rounded),
-                  label: Text(_t('من المعرض', 'Gallery')),
+                  label: Text(tr('gallery')),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 22),
+          Text(
+            tr('orType'),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _textCtrl,
+            minLines: 3,
+            maxLines: 6,
+            textInputAction: TextInputAction.newline,
+            decoration: InputDecoration(
+              hintText: tr('typeHint'),
+              filled: true,
+              fillColor: context.cardBg,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 48,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: kPrimary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: _isLoading ? null : _analyzeTyped,
+              icon: const Icon(Icons.fact_check_rounded),
+              label: Text(tr('analyze')),
+            ),
           ),
           if (_isLoading) ...[
             const SizedBox(height: 24),
@@ -313,7 +595,7 @@ class _ScanScreenState extends State<ScanScreen> {
           if (!_isLoading && _ingredients.isNotEmpty) ...[
             const SizedBox(height: 24),
             Text(
-              _t('المكونات المقروءة', 'Detected ingredients'),
+              tr('detectedIng'),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
@@ -334,10 +616,12 @@ class _ScanScreenState extends State<ScanScreen> {
         // INTEGRATION (Ghala): Scan the barcode using mobile_scanner.
         // After reading it, search for the product in Firebase.
         // If it has no ingredients, open this screen again with ocrMode: true.
-        MobileScanner(
-          controller: _controller,
-          onDetect: _onDetect,
-          errorBuilder: (context, error, child) => _cameraError(error),
+        Positioned.fill(
+          child: MobileScanner(
+            controller: _controller,
+            onDetect: _onDetect,
+            errorBuilder: (context, error, child) => _cameraError(error),
+          ),
         ),
 
         // Scanner frame.
@@ -360,9 +644,11 @@ class _ScanScreenState extends State<ScanScreen> {
           right: 12,
           child: Column(
             children: [
-              _roundButton(Icons.flash_on_rounded, () => _controller?.toggleTorch()),
+              _roundButton(
+                  Icons.flash_on_rounded, () => _controller?.toggleTorch()),
               const SizedBox(height: 10),
-              _roundButton(Icons.photo_library_rounded, _scanBarcodeFromGallery),
+              _roundButton(
+                  Icons.photo_library_rounded, _scanBarcodeFromGallery),
             ],
           ),
         ),
@@ -376,13 +662,50 @@ class _ScanScreenState extends State<ScanScreen> {
 
         // Camera hint.
         Positioned(
-          bottom: 40,
+          bottom: 96,
           left: 20,
           right: 20,
           child: Text(
             tr('cameraHint'),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white, fontSize: 16),
+          ),
+        ),
+
+        // Manual options when scanning is not possible.
+        Positioned(
+          bottom: 24,
+          left: 16,
+          right: 16,
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.black45,
+                    side: const BorderSide(color: Colors.white70),
+                  ),
+                  onPressed: _askBarcode,
+                  icon: const Icon(Icons.pin_outlined, size: 18),
+                  label: Text(tr('typeBarcode'),
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: kPrimary,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: _openManualEntry,
+                  icon: const Icon(Icons.edit_note_rounded, size: 20),
+                  label: Text(tr('typeIngredients'),
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -402,16 +725,20 @@ class _ScanScreenState extends State<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.ocrMode) {
-      return Scaffold(
-        appBar: gradAppBar(tr('scanLabel')),
-        body: _ocrBody(),
-      );
-    }
+    return AppStateBuilder(
+      builder: (context) {
+        if (widget.ocrMode) {
+          return Scaffold(
+            appBar: gradAppBar(tr('scanLabel')),
+            body: _ocrBody(context),
+          );
+        }
 
-    return Scaffold(
-      appBar: gradAppBar(tr('scanBarcode')),
-      body: _barcodeBody(),
+        return Scaffold(
+          appBar: gradAppBar(tr('scanBarcode')),
+          body: _barcodeBody(),
+        );
+      },
     );
   }
 }

@@ -1,23 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../app_state.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'allergy_profile_screen.dart';
+import 'auth_screen.dart';
 import 'scan_screen.dart';
 
 // Screen 2: Home. Shows the active allergy profile and the main tools.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  // Signs out and returns to the login screen.
+  Future<void> _logout(BuildContext context) async {
+    final nav = Navigator.of(context);
+    await FirebaseAuth.instance.signOut();
+    appState.setUser('');
+    appState.setAllergens({});
+    nav.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const AuthScreen()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) {
-        final names = appState.allergens
-            .map((k) => tr('a_$k'))
-            .join(appState.isArabic ? '، ' : ', ');
+        final names =
+            appState.allergens.map((k) => tr('a_$k')).join(tr('sep'));
+
         return Scaffold(
           body: SingleChildScrollView(
             child: Column(
@@ -31,21 +45,26 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         if (appState.userName.isNotEmpty) ...[
                           Text(
-                            '${tr('hello')} ${appState.userName}',
+                            trWelcome(appState.userName),
                             style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A)),
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 14),
                         ],
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF0FDF4),
+                            color: context.isDark
+                                ? const Color(0xFF123A35)
+                                : const Color(0xFFF0FDF4),
                             borderRadius: BorderRadius.circular(16),
-                            border:
-                                Border.all(color: const Color(0xFFBBF7D0)),
+                            border: Border.all(
+                              color: context.isDark
+                                  ? const Color(0xFF1F5B52)
+                                  : const Color(0xFFBBF7D0),
+                            ),
                           ),
                           child: Row(
                             children: [
@@ -57,16 +76,18 @@ class HomeScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(tr('activeProfile'),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: kTealDark)),
+                                            color: context.isDark
+                                                ? kTealLight
+                                                : kTealDark)),
                                     const SizedBox(height: 2),
                                     Text(
                                       appState.allergens.isEmpty
                                           ? tr('noAllergens')
                                           : names,
-                                      style: const TextStyle(
-                                          fontSize: 13, color: kPrimary),
+                                      style: TextStyle(
+                                          fontSize: 13, color: context.accent),
                                     ),
                                   ],
                                 ),
@@ -77,9 +98,7 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 24),
                         Text(tr('tools'),
                             style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A))),
+                                fontSize: 18, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 14),
                         _FeatureCard(
                           title: tr('scanBarcode'),
@@ -115,7 +134,15 @@ class HomeScreen extends StatelessWidget {
                                   builder: (_) =>
                                       const AllergyProfileScreen())),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: TextButton.icon(
+                            onPressed: () => _logout(context),
+                            icon: const Icon(Icons.logout_rounded, size: 18),
+                            label: Text(tr('logout')),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         Center(
                           child: Text(tr('disclaimer'),
                               textAlign: TextAlign.center,
@@ -153,9 +180,14 @@ class _FeatureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
-      elevation: 1,
-      borderRadius: BorderRadius.circular(20),
+      color: context.cardBg,
+      elevation: context.isDark ? 0 : 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: context.isDark
+            ? const BorderSide(color: kDarkBorder)
+            : BorderSide.none,
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
@@ -183,8 +215,8 @@ class _FeatureCard extends StatelessWidget {
                             fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     Text(subtitle,
-                        style: const TextStyle(
-                            fontSize: 12, color: Color(0xFF64748B))),
+                        style:
+                            TextStyle(fontSize: 12, color: context.textSub)),
                   ],
                 ),
               ),

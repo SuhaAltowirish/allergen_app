@@ -27,6 +27,10 @@ class _AllergyProfileScreenState extends State<AllergyProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return AppStateBuilder(builder: _buildScreen);
+  }
+
+  Widget _buildScreen(BuildContext context) {
     return Scaffold(
       appBar: gradAppBar(tr('myAllergies')),
       body: ResponsiveBody(
@@ -45,7 +49,7 @@ class _AllergyProfileScreenState extends State<AllergyProfileScreen> {
               const SizedBox(height: 6),
               Text(
                 tr('chooseHint'),
-                style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                style: TextStyle(fontSize: 13, color: context.textSub),
               ),
               const SizedBox(height: 16),
               Expanded(
@@ -71,12 +75,10 @@ class _AllergyProfileScreenState extends State<AllergyProfileScreen> {
                             duration: const Duration(milliseconds: 200),
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: on
-                                  ? const Color(0xFFECFDF5)
-                                  : Colors.white,
+                              color: on ? context.selectedBg : context.cardBg,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: on ? kPrimary : const Color(0xFFE2E8F0),
+                                color: on ? context.accent : context.borderCol,
                                 width: on ? 2 : 1,
                               ),
                             ),
@@ -84,9 +86,7 @@ class _AllergyProfileScreenState extends State<AllergyProfileScreen> {
                               children: [
                                 Icon(
                                   e.value,
-                                  color: on
-                                      ? kPrimary
-                                      : const Color(0xFF94A3B8),
+                                  color: on ? context.accent : context.textSub,
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
@@ -97,16 +97,14 @@ class _AllergyProfileScreenState extends State<AllergyProfileScreen> {
                                       fontWeight: on
                                           ? FontWeight.bold
                                           : FontWeight.normal,
-                                      color: on
-                                          ? kPrimary
-                                          : const Color(0xFF334155),
+                                      color: on ? context.accent : context.textMain,
                                     ),
                                   ),
                                 ),
                                 if (on)
-                                  const Icon(
+                                  Icon(
                                     Icons.check_circle_rounded,
-                                    color: kPrimary,
+                                    color: context.accent,
                                     size: 20,
                                   ),
                               ],
@@ -124,6 +122,7 @@ class _AllergyProfileScreenState extends State<AllergyProfileScreen> {
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: kPrimary,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -151,7 +150,7 @@ class _AllergyProfileScreenState extends State<AllergyProfileScreen> {
 
                       if (!context.mounted) return;
 
-                      appState.setAllergens(_selected);
+                      appState.setAllergens(Set.from(_selected));
 
                       ScaffoldMessenger.of(context)
                           .showSnackBar(SnackBar(content: Text(tr('saved'))));

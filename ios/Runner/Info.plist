@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used to scan product barcodes and ingredient labels. | تستخدم الكاميرا لمسح باركود المنتجات وقوائم المكونات.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Photos are used to read barcodes and ingredient labels from images. | تستخدم الصور لقراءة الباركود وقوائم المكونات.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

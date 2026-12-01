@@ -1,10 +1,12 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
+import 'allrge_detect/data/allergen_rules.dart';
+
 class OCRService {
   final ImagePicker _picker = ImagePicker();
 
-  /// التقاط صورة (كاميرا أو معرض) وقراءة النص منها
+  /// التقاط صورة (كاميرا أو معرض) وقراءة المكونات منها
   Future<List<String>> scanAndExtractIngredients({
     ImageSource source = ImageSource.camera,
   }) async {
@@ -19,7 +21,8 @@ class OCRService {
     return extractFromFile(image.path);
   }
 
-  /// قراءة النص من ملف صورة موجود
+  /// قراءة المكونات من ملف صورة. تُرجع عبارات كاملة مثل "almond milk"
+  /// (وليس كلمات منفصلة) حتى يفرّق المحرك بين الحليب والحليب النباتي.
   Future<List<String>> extractFromFile(String path) async {
     final inputImage = InputImage.fromFilePath(path);
 
@@ -29,14 +32,14 @@ class OCRService {
       final RecognizedText recognizedText =
           await textRecognizer.processImage(inputImage);
 
-      // 3. تنظيف وتقطيع النص الناتج
-      return cleanAndSplitText(recognizedText.text);
+      // 3. تنظيف وتقطيع النص الناتج إلى مكونات
+      return splitIngredientPhrases(recognizedText.text);
     } finally {
       await textRecognizer.close();
     }
   }
 
-  /// خوارزمية تنظيف وتقطيع النص (Text Cleaning & Split)
+  /// خوارزمية تنظيف وتقطيع النص إلى كلمات (Text Cleaning & Split)
   List<String> cleanAndSplitText(String rawText) {
     if (rawText.isEmpty) return [];
 
