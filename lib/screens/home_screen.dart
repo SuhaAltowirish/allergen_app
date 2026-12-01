@@ -31,28 +31,68 @@ class HomeScreen extends StatelessWidget {
       builder: (context, _) {
         final names =
             appState.allergens.map((k) => tr('a_$k')).join(tr('sep'));
+        final topPad = MediaQuery.of(context).padding.top;
 
         return Scaffold(
           body: SingleChildScrollView(
             child: Column(
               children: [
-                const BrandHeader(),
+                Container(
+                  width: double.infinity,
+                  clipBehavior: Clip.antiAlias,
+                  padding: EdgeInsets.fromLTRB(16, topPad + 10, 16, 20),
+                  decoration: const BoxDecoration(
+                    gradient: kHeaderGradient,
+                    borderRadius: BorderRadius.vertical(
+                      bottom: Radius.circular(24),
+                    ),
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 600),
+                      child: Row(
+                        children: [
+                          const AppLogo(size: 46),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'AllergenApp',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  appState.userName.isNotEmpty
+                                      ? trWelcome(appState.userName)
+                                      : tr('tagline'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.86),
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const ThemeButton(),
+                          const LangButton(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 ResponsiveBody(
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (appState.userName.isNotEmpty) ...[
-                          Text(
-                            trWelcome(appState.userName),
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                        ],
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -68,26 +108,34 @@ class HomeScreen extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.verified_user_rounded,
-                                  color: kTealMid, size: 28),
+                              const Icon(
+                                Icons.verified_user_rounded,
+                                color: kTealMid,
+                                size: 28,
+                              ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(tr('activeProfile'),
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            color: context.isDark
-                                                ? kTealLight
-                                                : kTealDark)),
+                                    Text(
+                                      tr('activeProfile'),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: context.isDark
+                                            ? kTealLight
+                                            : kTealDark,
+                                      ),
+                                    ),
                                     const SizedBox(height: 2),
                                     Text(
                                       appState.allergens.isEmpty
                                           ? tr('noAllergens')
                                           : names,
                                       style: TextStyle(
-                                          fontSize: 13, color: context.accent),
+                                        fontSize: 13,
+                                        color: context.accent,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -96,9 +144,13 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 24),
-                        Text(tr('tools'),
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(
+                          tr('tools'),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 14),
                         _FeatureCard(
                           title: tr('scanBarcode'),
@@ -106,9 +158,11 @@ class HomeScreen extends StatelessWidget {
                           icon: Icons.qr_code_scanner_rounded,
                           color: kTealMid,
                           onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const ScanScreen())),
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ScanScreen(),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 14),
                         _FeatureCard(
@@ -117,10 +171,11 @@ class HomeScreen extends StatelessWidget {
                           icon: Icons.document_scanner_rounded,
                           color: const Color(0xFF2563EB),
                           onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const ScanScreen(ocrMode: true))),
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ScanScreen(ocrMode: true),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 14),
                         _FeatureCard(
@@ -129,10 +184,11 @@ class HomeScreen extends StatelessWidget {
                           icon: Icons.health_and_safety_rounded,
                           color: kAmber,
                           onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const AllergyProfileScreen())),
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AllergyProfileScreen(),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Center(
@@ -144,10 +200,14 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Center(
-                          child: Text(tr('disclaimer'),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  fontSize: 11, color: Color(0xFF94A3B8))),
+                          child: Text(
+                            tr('disclaimer'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF94A3B8),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -210,18 +270,26 @@ class _FeatureCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text(subtitle,
-                        style:
-                            TextStyle(fontSize: 12, color: context.textSub)),
+                    Text(
+                      subtitle,
+                      style: TextStyle(fontSize: 12, color: context.textSub),
+                    ),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 16, color: Color(0xFF94A3B8)),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16,
+                color: Color(0xFF94A3B8),
+              ),
             ],
           ),
         ),
